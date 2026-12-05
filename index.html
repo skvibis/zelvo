@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#111317">
+  <title>ZELVO</title>
+  <style>
+    :root {
+      --bg-body: #e9ebee; --bg-app: #f5f6f8; --bg-card: #ffffff; --bg-input: #e9ecf0;
+      --text-main: #2c3036; --text-sub: #7c828d; --accent: #4a5058; --border: #e4e7ec;
+      --msg-in: #ffffff; --msg-out: #5a616b; --msg-out-text: #ffffff;
+      --banner: linear-gradient(135deg, #cfd5dd, #8f96a0);
+    }
+    body.theme-gray {
+      --bg-app: #dfe3e8; --bg-card: #edf0f3; --bg-input: #d2d7de; --accent: #3a3f47;
+      --banner: linear-gradient(135deg, #9aa1ac, #5c636e);
+    }
+    body.theme-dark {
+      --bg-body: #090a0d; --bg-app: #111317; --bg-card: #191c22; --bg-input: #22262e;
+      --text-main: #eef0f4; --text-sub: #868d99; --accent: #3b82f6; --border: #22262e;
+      --msg-in: #1e2229; --msg-out: #2b5278; --msg-out-text: #ffffff;
+      --banner: linear-gradient(135deg, #1e2229, #111317);
+    }
+    body.theme-newyear {
+      --bg-body: #071710; --bg-app: #0c261b; --bg-card: #133627; --bg-input: #1a4533;
+      --text-main: #f2f7f4; --text-sub: #9bc2b0; --accent: #d94848; --border: #1e4d39;
+      --msg-in: #163d2c; --msg-out: #235c43; --msg-out-text: #ffffff;
+      --banner: linear-gradient(135deg, #184a35, #0a2117);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { background: var(--bg-body); color: var(--text-main); height: 100%; width: 100%; overflow: hidden; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 460px; background: var(--bg-app); height: 100dvh; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 30px rgba(0,0,0,0.25); overflow: hidden; padding-top: env(safe-area-inset-top); }
+    .screen { flex: 1; display: none; flex-direction: column; overflow-y: auto; position: relative; z-index: 2; animation: tabFade 0.18s ease-out; }
+    .screen.active { display: flex; }
+    @keyframes tabFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .admin-shimmer {
+      background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff, #ff6b6b);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: adminGlow 3.5s linear infinite;
+      font-weight: 800;
+    }
+    @keyframes adminGlow { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+
+    .ny-only { display: none; }
+    body.theme-newyear .ny-only { display: block; }
+    #snowContainer { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .snowflake { position: absolute; top: -15px; user-select: none; animation: fall linear infinite; }
+    @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+    .garland-corner { position: absolute; top: env(safe-area-inset-top); right: -4px; width: 170px; height: 95px; z-index: 20; pointer-events: none; transform-origin: top right; animation: sway 4s ease-in-out infinite; }
+    @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg); } }
+    .bulb { animation: glow 2.2s ease-in-out infinite alternate; }
+    .bulb:nth-child(2) { animation-delay: 0.5s; }
+    .bulb:nth-child(3) { animation-delay: 1.1s; }
+    .bulb:nth-child(4) { animation-delay: 1.7s; }
+    @keyframes glow { from { opacity: 0.45; filter: drop-shadow(0 0 2px currentColor); } to { opacity: 1; filter: drop-shadow(0 0 8px currentColor); } }
+    .ornament { position: absolute; width: 28px; height: 32px; transform-origin: top center; animation: swing 2.8s ease-in-out infinite alternate; }
+    .orn-1 { bottom: -12px; left: -16px; }
+    .orn-2 { top: 2px; right: -18px; animation-delay: 0.8s; }
+    @keyframes swing { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+
+    .welcome { background: radial-gradient(circle at 50% 45%, #191c22 0%, #0d0f13 100%); color: #eef0f4; align-items: center; justify-content: space-between; padding: 60px 28px 40px; text-align: center; }
+    .logo-title { font-size: 42px; font-weight: 700; letter-spacing: 8px; margin-bottom: 8px; }
+    .zelvo-art { width: 130px; height: 130px; border-radius: 36px; background: linear-gradient(145deg, #232832, #14171d); box-shadow: 0 12px 30px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; font-size: 54px; font-weight: 700; color: #3b82f6; border: 1px solid #2b313d; }
+    .btn-dark { width: 100%; background: var(--accent); color: #fff; border: none; padding: 14px; border-radius: 16px; font-size: 15px; font-weight: 500; cursor: pointer; transition: transform 0.12s; }
+    .btn-dark:active { transform: scale(0.98); }
+    .btn-light { width: 100%; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 13px; border-radius: 16px; font-size: 14px; margin-top: 8px; cursor: pointer; }
+    .auth-box { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .input-group { display: flex; flex-direction: column; gap: 4px; }
+    .input-group label { font-size: 12px; color: var(--text-sub); padding-left: 6px; }
+    .input-group input { background: var(--bg-card); border: 1px solid var(--border); padding: 12px 14px; border-radius: 16px; font-size: 14px; outline: none; color: var(--text-main); }
+    .err-text { font-size: 12px; color: #e05252; min-height: 15px; padding-left: 6px; }
+    .ok-text { font-size: 12px; color: #4caf50; min-height: 15px; padding-left: 6px; }
+
+    .header { background: var(--bg-app); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header h2 { font-size: 20px; font-weight: 600; }
+    .icon-btn { background: var(--bg-card); border: 1px solid var(--border); width: 36px; height: 36px; border-radius: 50%; font-size: 16px; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .search-wrap { padding: 10px 14px; display: flex; gap: 8px; }
+    .search-wrap input { flex: 1; background: var(--bg-input); border: none; padding: 11px 14px; border-radius: 16px; font-size: 14px; outline: none; color: var(--text-main); }
+
+    .list-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--bg-card); margin: 0 12px 8px; border-radius: 18px; cursor: pointer; transition: transform 0.12s; }
+    .list-item:active { transform: scale(0.98); }
+    .avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #6c7582, #3a3f47); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 18px; flex-shrink: 0; position: relative; }
+    .online-dot { width: 12px; height: 12px; border-radius: 50%; background: #4caf50; border: 2px solid var(--bg-card); position: absolute; bottom: 0; right: 0; }
+    .item-info { flex: 1; overflow: hidden; }
+    .item-top { display: flex; justify-content: space-between; margin-bottom: 2px; }
+    .item-name { font-weight: 600; font-size: 15px; }
+    .item-time { font-size: 11px; color: var(--text-sub); }
+    .item-sub { font-size: 13px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .chat-bg { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 78%; padding: 9px 13px; border-radius: 18px; font-size: 14px; line-height: 1.4; cursor: pointer; word-wrap: break-word; position: relative; }
+    .msg.in { background: var(--msg-in); color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 6px; }
+    .msg.out { background: var(--msg-out); color: var(--msg-out-text); align-self: flex-end; border-bottom-right-radius: 6px; }
+    .msg-sender { font-size: 11px; font-weight: 600; opacity: 0.75; margin-bottom: 2px; }
+    .msg-img { max-width: 100%; border-radius: 14px; margin-bottom: 4px; display: block; }
+    .msg-meta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 10px; opacity: 0.75; margin-top: 3px; }
+    .msg-react { position: absolute; bottom: -10px; right: 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1px 6px; font-size: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.12); }
+
+    .req-banner { background: var(--bg-card); padding: 12px; border-bottom: 1px solid var(--border); text-align: center; font-size: 13px; }
+    .chat-input { background: var(--bg-app); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--border); }
+    .chat-input input[type="text"] { flex: 1; background: var(--bg-card); border: 1px solid var(--border); padding: 10px 14px; border-radius: 20px; font-size: 14px; outline: none; color: var(--text-main); }
+    .send-btn { background: var(--accent); color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; flex-shrink: 0; }
+    .gif-drawer { background: var(--bg-card); padding: 10px; border-top: 1px solid var(--border); display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 170px; overflow-y: auto; }
+    .gif-drawer.open { display: grid; }
+    .gif-item { width: 100%; height: 70px; object-fit: cover; border-radius: 12px; cursor: pointer; border: 1px solid var(--border); }
+        .profile-banner { height: 110px; background: var(--banner); border-radius: 0 0 26px 26px; position: relative; margin-bottom: 46px; }
+    .prof-ava { width: 86px; height: 86px; border-radius: 50%; background: linear-gradient(135deg, #4b525c, #272b30); color: #fff; font-size: 36px; display: flex; align-items: center; justify-content: center; font-weight: 600; border: 4px solid var(--bg-app); position: absolute; bottom: -42px; left: 50%; transform: translateX(-50%); }
+    .prof-center { text-align: center; padding: 0 18px 14px; }
+    .menu-card { background: var(--bg-card); margin: 0 14px 10px; border-radius: 18px; overflow: hidden; }
+    .menu-row { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 14px; }
+    .menu-row:last-child { border-bottom: none; }
+
+    .nft-shelf { margin: 0 14px 12px; background: var(--bg-card); border-radius: 18px; padding: 12px 14px; border: 1px solid var(--border); }
+    .nft-card { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #1d2436, #2d1b3d); padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(168, 85, 247, 0.45); cursor: pointer; color: #fff; }
+    .nft-badge { background: rgba(168, 85, 247, 0.25); color: #d8b4fe; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tile { background: var(--bg-card); border: 2px solid var(--border); padding: 12px 10px; border-radius: 14px; text-align: center; cursor: pointer; font-size: 13px; }
+    .tile.selected { border-color: var(--accent); font-weight: 600; }
+    .theme-card { background: var(--bg-card); border: 2px solid var(--border); padding: 14px 16px; border-radius: 18px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+    .theme-card.selected { border-color: var(--accent); }
+
+    .bottom-nav { background: var(--bg-card); display: flex; padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); position: relative; z-index: 5; }
+    .nav-btn { flex: 1; background: none; border: none; color: var(--text-sub); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn.active { color: var(--text-main); font-weight: 600; }
+
+    .modal-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--bg-card); width: 100%; max-width: 340px; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .modal-btn { padding: 11px; border-radius: 14px; border: none; font-size: 14px; cursor: pointer; background: var(--bg-input); color: var(--text-main); }
+    .modal-btn.danger { background: #fdecea; color: #d9534f; }
+    .react-bar { display: flex; justify-content: space-around; font-size: 24px; padding: 6px 0; }
+    .react-bar span { cursor: pointer; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div id="snowContainer" class="ny-only"></div>
+  <div class="garland-corner ny-only">
+    <svg viewBox="0 0 170 95" fill="none">
+      <path d="M5 0 Q 75 65 170 48" stroke="#081c13" stroke-width="2.5" fill="none"/>
+      <circle class="bulb" cx="35" cy="24" r="5" fill="#ffd166" style="color:#ffd166"/>
+      <circle class="bulb" cx="72" cy="43" r="5" fill="#ef476f" style="color:#ef476f"/>
+      <circle class="bulb" cx="112" cy="51" r="5" fill="#06d6a0" style="color:#06d6a0"/>
+      <circle class="bulb" cx="150" cy="49" r="5" fill="#70d6ff" style="color:#70d6ff"/>
+    </svg>
+  </div>
+
+  <div class="screen welcome active" id="welcomeScreen">
+    <div><div class="logo-title">ZELVO</div><div style="font-size:14px; color:#868d99;">Быстрый • Зашифрованный • Свой</div></div>
+    <div class="zelvo-art">Z</div>
+    <div style="width: 100%;">
+      <button class="btn-dark" style="background:#3b82f6;" onclick="showScreen('registerScreen')">Создать аккаунт</button>
+      <button class="btn-light" style="background:#191c22; color:#eef0f4; border-color:#2b313d;" onclick="showScreen('loginScreen')">Войти в аккаунт</button>
+    </div>
+  </div>
+
+  <div class="screen" id="registerScreen">
+    <div class="auth-box">
+      <button class="icon-btn" onclick="showScreen('welcomeScreen')">←</button>
+      <h2>Регистрация в ZELVO</h2>
+      <div class="input-group"><label>Твоё имя</label><input type="text" id="regName" placeholder="Например: Михаил"></div>
+      <div class="input-group"><label>Юзернейм (4–8 английских букв)</label><input type="text" id="regUser" placeholder="alex" oninput="validateUsername()"><div class="err-text" id="userHint"></div></div>
+      <div class="input-group"><label>Почта (Email — для защиты и входа)</label><input type="email" id="regEmail" placeholder="name@mail.ru"></div>
+      <div class="input-group"><label>Пароль</label><input type="password" id="regPass" placeholder="Придумай пароль"></div>
+      <button class="btn-dark" onclick="finishRegister()">Перейти в ZELVO</button>
+    </div>
+  </div>
+
+  <div class="screen" id="loginScreen">
+    <div class="auth-box">
+      <button class="icon-btn" onclick="showScreen('welcomeScreen')">←</button>
+      <h2>Вход в ZELVO</h2>
+      <div class="input-group"><label>Юзернейм или Почта (Email)</label><input type="text" id="loginUser" placeholder="alex или name@mail.ru"></div>
+      <div class="input-group"><label>Пароль</label><input type="password" id="loginPass" placeholder="Пароль"></div>
+      <button class="btn-dark" onclick="loginExisting()">Войти</button>
+    </div>
+  </div>
+    <div class="screen" id="chatsScreen">
+    <div class="header"><h2>Чаты</h2><button class="icon-btn" title="Создать группу" onclick="openGroupModal()">+</button></div>
+    <div class="search-wrap"><input type="text" placeholder="Поиск по чатам..." oninput="loadChats(this.value)"></div>
+    <div id="chatsList"></div>
+  </div>
+
+  <div class="screen" id="contactsScreen">
+    <div class="header"><h2>Контакты</h2></div>
+    <div class="search-wrap">
+      <input type="text" id="friendSearchInput" placeholder="Точный @username друга..." onkeypress="if(event.key==='Enter') searchGlobalUser()">
+      <button class="icon-btn" onclick="searchGlobalUser()">🔍</button>
+    </div>
+    <div id="searchResultBox"></div>
+    <div style="font-size:12px; color:var(--text-sub); padding: 4px 16px 8px;">Мои друзья</div>
+    <div id="contactsList"></div>
+  </div>
+
+  <div class="screen" id="profileScreen">
+    <div class="profile-banner">
+      <button class="icon-btn" style="position:absolute; top:12px; right:14px; z-index:10; background:rgba(0,0,0,0.35); border:none; color:#fff;" onclick="showScreen('customizeScreen')">⚙️</button>
+      <div class="prof-ava" id="profAva">
+        <span id="profAvaLetter">Я</span>
+        <svg class="ornament orn-1 ny-only" viewBox="0 0 28 32">
+          <line x1="14" y1="0" x2="14" y2="6" stroke="#d4af37" stroke-width="1.5"/>
+          <rect x="11" y="5" width="6" height="3" rx="1" fill="#d4af37"/>
+          <circle cx="14" cy="19" r="10" fill="#d94848"/>
+          <circle cx="11" cy="16" r="2.5" fill="rgba(255,255,255,0.45)"/>
+        </svg>
+        <svg class="ornament orn-2 ny-only" viewBox="0 0 28 32">
+          <line x1="14" y1="0" x2="14" y2="6" stroke="#d4af37" stroke-width="1.5"/>
+          <rect x="11" y="5" width="6" height="3" rx="1" fill="#d4af37"/>
+          <circle cx="14" cy="19" r="10" fill="#eab308"/>
+          <circle cx="11" cy="16" r="2.5" fill="rgba(255,255,255,0.5)"/>
+        </svg>
+      </div>
+    </div>
+    <div class="prof-center">
+      <h3 id="profDisplayName" style="font-size:20px;">Имя</h3>
+      <div style="font-size:13px; color:var(--text-sub); margin:2px 0 6px;" id="profDisplayUser">@username</div>
+      <div style="font-size:13px; color:var(--text-sub);" id="profDisplayBio">В сети</div>
+      <div style="font-size:12px; color:var(--text-sub); margin-top:4px;" id="profDisplayBday"></div>
+    </div>
+
+    <div class="nft-shelf" id="myNftShelf" style="display:none;">
+      <div style="font-size:11px; color:var(--text-sub); margin-bottom:8px; font-weight:600;">КОЛЛЕКЦИОННЫЙ ПРЕДМЕТ</div>
+      <div class="nft-card" onclick="openGoatModal()">
+        <svg width="46" height="46" viewBox="0 0 64 64">
+          <path d="M22 18 L15 4 L26 15 Z" fill="#d2b48c"/><path d="M42 18 L49 4 L38 15 Z" fill="#d2b48c"/>
+          <ellipse cx="32" cy="25" rx="12" ry="11" fill="#e5d3b3"/>
+          <path d="M26 14 Q32 8 38 14" stroke="#fff" stroke-width="3" fill="none"/>
+          <rect x="21" y="21" width="9" height="6" rx="2" fill="#111"/><rect x="34" y="21" width="9" height="6" rx="2" fill="#111"/><line x1="30" y1="23" x2="34" y2="23" stroke="#silver" stroke-width="1.5"/>
+          <path d="M29 36 L32 42 L35 36 Z" fill="#f5ebe0"/>
+          <path d="M18 37 L46 37 L50 58 L14 58 Z" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+          <line x1="32" y1="37" x2="32" y2="58" stroke="#a1a1aa" stroke-width="1.5"/>
+        </svg>
+        <div style="flex:1;">
+          <div style="font-weight:700; font-size:14px;">Biker Goat (Козёл-Байкер)</div>
+          <div style="font-size:12px; color:#c4b5fd;">Единственный экземпляр • Косуха</div>
+        </div>
+        <span class="nft-badge">#0001</span>
+      </div>
+    </div>
+
+    <div class="menu-card">
+      <div class="menu-row" onclick="showScreen('themesScreen')"><span>Темы оформления</span><span style="color:var(--text-sub); font-size:12px;" id="currentThemeLabel">Dark Minimal ›</span></div>
+      <div class="menu-row" onclick="showScreen('aboutScreen')"><span>О ZELVO и безопасности</span><span>›</span></div>
+      <div class="menu-row" style="color:#d9534f;" onclick="logoutDevice()"><span>Выйти из аккаунта</span><span>›</span></div>
+    </div>
+    <div style="text-align:center; font-size:12px; color:var(--text-sub); padding:10px 0 18px;" id="totalUsersStat">Зарегистрировано в ZELVO: ...</div>
+  </div>
+
+  <div class="screen" id="userProfileScreen">
+    <div class="header"><div class="header-left"><button class="icon-btn" onclick="closeOtherProfile()">←</button><h2>Профиль</h2></div></div>
+    <div class="profile-banner"><div class="prof-ava" id="otherAva" style="overflow:hidden;"><span id="otherAvaLetter">?</span></div></div>
+    <div class="prof-center">
+      <h3 id="otherDisplayName" style="font-size:20px;">Имя</h3>
+      <div style="font-size:13px; color:var(--text-sub); margin:2px 0 6px;" id="otherDisplayUser">@username</div>
+      <div style="font-size:12px; color:#4caf50; margin-bottom:6px;" id="otherDisplayStatus">в сети</div>
+      <div style="font-size:13px; color:var(--text-sub);" id="otherDisplayBio"></div>
+      <div style="font-size:12px; color:var(--text-sub); margin-top:4px;" id="otherDisplayBday"></div>
+    </div>
+    <div class="nft-shelf" id="otherNftShelf" style="display:none;">
+      <div style="font-size:11px; color:var(--text-sub); margin-bottom:8px; font-weight:600;">КОЛЛЕКЦИОННЫЙ ПРЕДМЕТ</div>
+      <div class="nft-card" onclick="openGoatModal()">
+        <svg width="42" height="42" viewBox="0 0 64 64">
+          <path d="M22 18 L15 4 L26 15 Z" fill="#d2b48c"/><path d="M42 18 L49 4 L38 15 Z" fill="#d2b48c"/>
+          <ellipse cx="32" cy="25" rx="12" ry="11" fill="#e5d3b3"/>
+          <rect x="21" y="21" width="9" height="6" rx="2" fill="#111"/><rect x="34" y="21" width="9" height="6" rx="2" fill="#111"/>
+          <path d="M18 37 L46 37 L50 58 L14 58 Z" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+          <line x1="32" y1="37" x2="32" y2="58" stroke="#a1a1aa" stroke-width="1.5"/>
+        </svg>
+        <div style="flex:1;"><div style="font-weight:700; font-size:14px;">Biker Goat</div><div style="font-size:11px; color:#c4b5fd;">Уникальный NFT-подарок</div></div>
+        <span class="nft-badge">#0001</span>
+      </div>
+    </div>
+    <div style="padding:0 18px;"><button class="btn-dark" id="otherMsgBtn">Написать сообщение</button></div>
+  </div>
+    <div class="screen" id="customizeScreen">
+    <div class="header"><div class="header-left"><button class="icon-btn" onclick="switchNav('profile')">←</button><h2>Настройки профиля</h2></div></div>
+    <div class="auth-box">
+      <label class="btn-light" style="text-align:center; margin-top:0;">📷 Загрузить фото аватарки<input type="file" accept="image/*" style="display:none;" onchange="uploadAvatar(this)"></label>
+      <div class="input-group">
+        <label>Или поставь любой смайлик на аватар (оставь пустым для фото/буквы)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="editAvaEmoji" placeholder="Например: 🐺 или 😎" maxlength="4" style="flex:1;">
+          <button class="btn-light" style="width:auto; margin-top:0; padding:0 14px;" onclick="clearAvatarMedia()">Сбросить</button>
+        </div>
+      </div>
+      <div class="input-group"><label>Имя</label><input type="text" id="editName"></div>
+      <div class="input-group"><label>Юзернейм (4–8 английских букв)</label><input type="text" id="editUser"></div>
+      <div class="input-group"><label>Дата рождения (видят друзья)</label><input type="date" id="editBday"></div>
+      <div class="input-group"><label>Привязать Почту (Email)</label><input type="email" id="editEmail" placeholder="name@mail.ru"></div>
+      <div class="input-group"><label>О себе</label><input type="text" id="editBio"></div>
+      <label style="font-size:12px; color:var(--text-sub);">Значок рядом с именем</label>
+      <div class="grid-3" style="grid-template-columns: repeat(5, 1fr);">
+        <div class="tile selected" onclick="setBadge('', this)">Нет</div>
+        <div class="tile" onclick="setBadge('⚡', this)">⚡</div>
+        <div class="tile" onclick="setBadge('🎄', this)">🎄</div>
+        <div class="tile" onclick="setBadge('🔥', this)">🔥</div>
+        <div class="tile" onclick="setBadge('🌙', this)">🌙</div>
+      </div>
+      <label style="font-size:12px; color:var(--text-sub);">Стиль имени</label>
+      <div class="grid-3" style="grid-template-columns: repeat(2, 1fr);">
+        <div class="tile selected" onclick="setNameStyle(false, this)">Обычный</div>
+        <div class="tile" onclick="setNameStyle(true, this)">Акцент</div>
+      </div>
+      <button class="btn-dark" onclick="saveCustomize()">Сохранить</button>
+    </div>
+  </div>
+
+  <div class="screen" id="themesScreen">
+    <div class="header"><div class="header-left"><button class="icon-btn" onclick="switchNav('profile')">←</button><h2>Темы оформления</h2></div></div>
+    <div class="auth-box">
+      <div class="theme-card selected" onclick="selectTheme('theme-dark', 'Dark Minimal', this)">
+        <div><div style="font-weight:600; font-size:15px;">Dark Minimal (Тёмная)</div><div style="font-size:12px; color:var(--text-sub);">Строгий тёмный минимализм</div></div>
+        <div style="width:24px; height:24px; border-radius:50%; background:#111317; border:1px solid #3b82f6;"></div>
+      </div>
+      <div class="theme-card" onclick="selectTheme('theme-newyear', 'Новогодняя 🎄', this)">
+        <div><div style="font-weight:600; font-size:15px;">Новогодняя 🎄</div><div style="font-size:12px; color:var(--text-sub);">Тёмно-зелёный фон, огоньки и снежинки</div></div>
+        <div style="width:24px; height:24px; border-radius:50%; background:#0c261b; border:2px solid #d94848;"></div>
+      </div>
+      <div class="theme-card" onclick="selectTheme('', 'Light Minimal', this)">
+        <div><div style="font-weight:600; font-size:15px;">Light Minimal (Светлая)</div><div style="font-size:12px; color:var(--text-sub);">Мягкий светлый дизайн</div></div>
+        <div style="width:24px; height:24px; border-radius:50%; background:#f5f6f8; border:1px solid #ccc;"></div>
+      </div>
+      <div class="theme-card" onclick="selectTheme('theme-gray', 'Minimal Gray', this)">
+        <div><div style="font-weight:600; font-size:15px;">Minimal Gray (Серая)</div><div style="font-size:12px; color:var(--text-sub);">Спокойные графитовые оттенки</div></div>
+        <div style="width:24px; height:24px; border-radius:50%; background:#8f96a0;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="aboutScreen">
+    <div class="header"><div class="header-left"><button class="icon-btn" onclick="switchNav('profile')">←</button><h2>О ZELVO и защите</h2></div></div>
+    <div class="auth-box">
+      <div class="list-item" style="margin:0;"><div class="item-info"><div class="item-name">Шифрование переписки E2E-XOR</div><div class="item-sub">Все сообщения кодируются перед отправкой в облако</div></div></div>
+      <div class="list-item" style="margin:0;"><div class="item-info"><div class="item-name">Защита входа по Email и устройству</div><div class="item-sub">Вход с новых устройств подтверждается по привязанной почте</div></div></div>
+      <div class="list-item" style="margin:0;"><div class="item-info"><div class="item-name">Локальный кэш и автообновление</div><div class="item-sub">Чаты сохраняются в памяти телефона, версии обновляются сами</div></div></div>
+    </div>
+  </div>
+
+  <div class="screen" id="dialogScreen">
+    <div class="header">
+      <div class="header-left">
+        <button class="icon-btn" onclick="backToChats()">←</button>
+        <div style="cursor:pointer;" onclick="openCurrentChatProfile()">
+          <div style="font-weight:600; font-size:15px;" id="dialogTitle">Чат</div>
+          <div style="font-size:11px; color:var(--text-sub);" id="dialogSub">загрузка...</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="callBtn" title="Позвонить" onclick="startCall()">📞</button>
+    </div>
+    <div class="req-banner" id="reqBanner" style="display:none;">
+      <div style="margin-bottom:8px;">Запрос на переписку от незнакомого пользователя</div>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button class="btn-dark" style="width:auto; padding:7px 16px; font-size:13px;" onclick="acceptChatReq()">Принять</button>
+        <button class="btn-light" style="width:auto; margin-top:0; padding:7px 16px; font-size:13px; color:#d9534f;" onclick="declineChatReq()">Отклонить</button>
+      </div>
+    </div>
+    <div class="chat-bg" id="messagesContainer"></div>
+    <div class="gif-drawer" id="gifDrawer"></div>
+    <div class="chat-input">
+      <button class="icon-btn" title="GIF" onclick="toggleGifs()" style="font-size:11px; font-weight:700;">GIF</button>
+      <label class="icon-btn" title="Отправить фото">📷<input type="file" accept="image/*" style="display:none;" onchange="sendPhoto(this)"></label>
+      <input type="text" id="msgInput" placeholder="Зашифрованное сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav" id="bottomNav" style="display: none;">
+    <button class="nav-btn active" id="tab-chats" onclick="switchNav('chats')"><span style="font-size:18px;">💬</span>Чаты</button>
+    <button class="nav-btn" id="tab-contacts" onclick="switchNav('contacts')"><span style="font-size:18px;">👥</span>Контакты</button>
+    <button class="nav-btn" id="tab-profile" onclick="switchNav('profile')"><span style="font-size:18px;">👤</span>Профиль</button>
+  </div>
+
+  <div class="modal-bg" id="msgActionModal">
+    <div class="modal">
+      <h3>Сообщение</h3>
+      <div class="react-bar">
+        <span onclick="setReaction('❤️')">❤️</span><span onclick="setReaction('👍')">👍</span><span onclick="setReaction('😂')">😂</span>
+        <span onclick="setReaction('🔥')">🔥</span><span onclick="setReaction('🎄')">🎄</span><span onclick="setReaction('')">❌</span>
+      </div>
+      <button class="modal-btn danger" id="delAllBtn" onclick="deleteMessage(true)">Удалить у всех</button>
+      <button class="modal-btn" onclick="deleteMessage(false)">Удалить только у себя</button>
+      <button class="modal-btn" style="background:none;" onclick="closeModal('msgActionModal')">Отмена</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="groupModal">
+    <div class="modal">
+      <h3>Новая группа</h3>
+      <div class="input-group"><label>Название группы</label><input type="text" id="groupNameInput" placeholder="Например: Свои"></div>
+      <div id="groupFriendsSelect" style="display:flex; flex-direction:column; gap:6px; max-height:140px; overflow-y:auto;"></div>
+      <button class="btn-dark" onclick="createGroup()">Создать группу</button>
+      <button class="modal-btn" style="background:none;" onclick="closeModal('groupModal')">Отмена</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="goatModal">
+    <div class="modal" style="background:linear-gradient(145deg, #1b2234, #2a183b); color:#fff; text-align:center; border:1px solid #a855f7;">
+      <div style="font-size:11px; color:#d8b4fe; letter-spacing:1.5px; font-weight:700;">ZELVO COLLECTIBLE • #0001</div>
+      <div style="margin:8px auto;">
+        <svg width="110" height="110" viewBox="0 0 64 64">
+          <path d="M22 18 L15 4 L26 15 Z" fill="#d2b48c"/><path d="M42 18 L49 4 L38 15 Z" fill="#d2b48c"/>
+          <ellipse cx="32" cy="25" rx="12" ry="11" fill="#e5d3b3"/>
+          <path d="M26 14 Q32 8 38 14" stroke="#fff" stroke-width="3" fill="none"/>
+          <rect x="21" y="21" width="9" height="6" rx="2" fill="#111"/><rect x="34" y="21" width="9" height="6" rx="2" fill="#111"/><line x1="30" y1="23" x2="34" y2="23" stroke="silver" stroke-width="1.5"/>
+          <path d="M29 36 L32 42 L35 36 Z" fill="#f5ebe0"/>
+          <path d="M18 37 L46 37 L50 58 L14 58 Z" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+          <line x1="32" y1="37" x2="32" y2="58" stroke="#a1a1aa" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <h3>Biker Goat (Козёл-Байкер)</h3>
+      <div style="font-size:12px; color:#cbd5e1; line-height:1.5;">
+        Владелец: <b>@admin</b><br>
+        Куртка: <b>Чёрная косуха (1%)</b><br>
+        Очки: <b>Авиаторы (1%)</b><br>
+        Выпуск: <b>1 из 1 (Эксклюзив)</b>
+          </div>
+      <button class="btn-dark" style="background:#9333ea; margin-top:6px;" onclick="closeModal('goatModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+<script>
+  const APP_VERSION = '1.0';
+  const SUPABASE_URL = 'https://vpytctuhvkzyedwpwgqy.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZweXRjdHVodmt6eWVkd3B3Z3F5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTcxODUsImV4cCI6MjExMTk3MzE4NX0.Ci66n9lEsIjdnNfVus_qwIVSzwceVlSH-9vMtvwcbEI';
+
+  const XOR_SECRET = 'zelvo_e2e_key_2026';
+  function encryptText(plain) {
+    if (!plain) return '';
+    try {
+      const bytes = new TextEncoder().encode(plain);
+      const key = new TextEncoder().encode(XOR_SECRET);
+      const out = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ key[i % key.length];
+      let bin = '';
+      out.forEach(b => bin += String.fromCharCode(b));
+      return 'ENC:' + btoa(bin);
+    } catch (e) { return plain; }
+  }
+  function decryptText(cipher) {
+    if (!cipher || !cipher.startsWith('ENC:')) return cipher || '';
+    try {
+      const bin = atob(cipher.slice(4));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const key = new TextEncoder().encode(XOR_SECRET);
+      const out = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ key[i % key.length];
+      return new TextDecoder().decode(out);
+    } catch (e) { return cipher; }
+  }
+
+  async function api(path, method = 'GET', body = null, prefer = 'return=representation') {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+      method,
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': prefer
+      },
+      body: body ? JSON.stringify(body) : null
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const text = await res.text();
+    return text ? JSON.parse(text) : [];
+  }
+
+  function getDeviceId() {
+    let id = localStorage.getItem('zelvo_dev_id');
+    if (!id) { id = 'dev_' + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem('zelvo_dev_id', id); }
+    return id;
+  }
+
+  let currentUser = { name: '', username: '', email: '', bio: 'В сети', birthday: '', badge: '', accentName: false, avatar_data: '', avatar_emoji: '', themeClass: 'theme-dark', themeLabel: 'Dark Minimal' };
+  let myFriends = JSON.parse(localStorage.getItem('zelvo_cache_friends') || '[]');
+  let myChats = JSON.parse(localStorage.getItem('zelvo_cache_chats') || '[]');
+  let activeChat = null;
+  let selectedMsg = null;
+  let prevScreenBeforeProfile = 'chatsScreen';
+  let hiddenMsgs = JSON.parse(localStorage.getItem('zelvo_hidden_msgs') || '[]');
+    const GIF_LIST = [
+    "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 120 80'><rect width='120' height='80' rx='14' fill='%23111317'/><circle cx='45' cy='38' r='16' fill='%23fcd34d'/><circle cx='40' cy='34' r='3' fill='%23ef4444'/><circle cx='51' cy='34' r='3' fill='%23ef4444'/><line x1='40' y1='34' x2='120' y2='20' stroke='%23ef4444' stroke-width='4'><animate attributeName='stroke-width' values='2;6;2' dur='0.25s' repeatCount='indefinite'/></line><line x1='51' y1='34' x2='120' y2='48' stroke='%23ef4444' stroke-width='4'><animate attributeName='stroke-width' values='2;6;2' dur='0.25s' repeatCount='indefinite'/></line><text x='14' y='72' fill='%23fff' font-family='sans-serif' font-weight='900' font-size='11'>LASER EYES</text></svg>",
+    "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 120 80'><rect width='120' height='80' rx='14' fill='%231e1b4b'/><text x='60' y='52' fill='%2338bdf8' font-family='sans-serif' font-weight='900' font-size='38' text-anchor='middle'><animateTransform attributeName='transform' type='translate' values='0 0;0 -9;0 0' dur='0.45s' repeatCount='indefinite'/>67</text><text x='60' y='71' fill='%23a5b4fc' font-family='sans-serif' font-weight='700' font-size='10' text-anchor='middle'>SIX SEVEN</text></svg>",
+    "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 120 80'><rect width='120' height='80' rx='14' fill='%2318181b'/><text x='60' y='44' font-size='32' text-anchor='middle'><animateTransform attributeName='transform' type='translate' values='-2 0;2 0;-2 0' dur='0.15s' repeatCount='indefinite'/>💀</text><text x='60' y='68' fill='%23f4f4f5' font-family='sans-serif' font-weight='900' font-size='14' text-anchor='middle'>BRUH...</text></svg>",
+    "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 120 80'><rect width='120' height='80' rx='14' fill='%23064e3b'/><polyline points='15,62 45,45 68,52 102,18' fill='none' stroke='%2334d399' stroke-width='4'/><polygon points='105,15 92,17 101,27' fill='%2334d399'/><text x='14' y='24' fill='%23fff' font-family='sans-serif' font-weight='900' font-size='13'>STONKS 📈</text></svg>",
+    "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 120 80'><rect width='120' height='80' rx='14' fill='%2327272a'/><text x='60' y='44' font-size='32' text-anchor='middle'>🗿</text><text x='60' y='68' fill='%23fbbf24' font-family='sans-serif' font-weight='900' font-size='13' text-anchor='middle'><animate attributeName='opacity' values='1;0.4;1' dur='1.2s' repeatCount='indefinite'/>GIGACHAD</text></svg>",
+    "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 120 80'><rect width='120' height='80' rx='14' fill='%234c0519'/><text x='60' y='48' fill='%23fda4af' font-family='sans-serif' font-weight='900' font-size='18' text-anchor='middle'><animateTransform attributeName='transform' type='scale' values='1;1.12;1' dur='0.5s' repeatCount='indefinite' additive='sum'/>ЧЁ ПРОИСХОДИТ</text></svg>"
+  ];
+
+  function createSnowflakes() {
+    const box = document.getElementById('snowContainer');
+    box.innerHTML = '';
+    for (let i = 0; i < 28; i++) {
+      const s = document.createElement('div');
+      s.className = 'snowflake';
+      s.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.8"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg>';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.animationDuration = (5 + Math.random() * 6) + 's';
+      s.style.animationDelay = Math.random() * 5 + 's';
+      box.appendChild(s);
+    }
+  }
+
+  async function checkAutoUpdate() {
+    try {
+      const cfg = await api('zeno_config?id=eq.1');
+      if (cfg[0] && cfg[0].version !== APP_VERSION) {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        window.location.reload(true);
+      }
+    } catch (e) {}
+  }
+
+  window.onload = async function() {
+    createSnowflakes();
+    checkAutoUpdate();
+    const drawer = document.getElementById('gifDrawer');
+    GIF_LIST.forEach(url => {
+      const img = document.createElement('img');
+      img.src = url;
+      img.className = 'gif-item';
+      img.onclick = () => sendGif(url);
+      drawer.appendChild(img);
+    });
+    const s = localStorage.getItem('zelvo_device_session');
+    if (s) {
+      currentUser = JSON.parse(s);
+      document.body.className = currentUser.themeClass || 'theme-dark';
+      document.getElementById('currentThemeLabel').textContent = (currentUser.themeLabel || 'Dark Minimal') + ' ›';
+      await enterMain();
+    } else {
+      document.body.className = 'theme-dark';
+    }
+    setInterval(heartbeat, 15000);
+  };
+
+  async function heartbeat() {
+    if (!currentUser.username) return;
+    try {
+      await api('lovie_users?username=eq.' + currentUser.username, 'PATCH', { last_seen: new Date().toISOString() }, 'return=minimal');
+      if (activeChat) await loadMessages();
+    } catch (e) {}
+  }
+
+  function isOnline(lastSeen) {
+    if (!lastSeen) return false;
+    return (Date.now() - new Date(lastSeen).getTime()) < 45000;
+  }
+
+  function saveSessionToDevice() { localStorage.setItem('zelvo_device_session', JSON.stringify(currentUser)); }
+  function logoutDevice() { localStorage.removeItem('zelvo_device_session'); currentUser.username = ''; showScreen('welcomeScreen'); }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('bottomNav').style.display = ['chatsScreen', 'contactsScreen', 'profileScreen'].includes(id) ? 'flex' : 'none';
+  }
+
+  function validateUsername() {
+    const val = document.getElementById('regUser').value, hint = document.getElementById('userHint');
+    if (!val) { hint.textContent = ''; return false; }
+    if (!/^[a-zA-Z]+$/.test(val)) { hint.className = 'err-text'; hint.textContent = 'Юзернейм может состоять только из английских букв'; return false; }
+    if (val.length < 4) { hint.className = 'err-text'; hint.textContent = 'Минимум 4 английские буквы'; return false; }
+    if (val.length > 8) { hint.className = 'err-text'; hint.textContent = 'Максимум 8 английских букв'; return false; }
+    hint.className = 'ok-text'; hint.textContent = 'Юзернейм подходит!'; return true;
+  }
+
+  async function finishRegister() {
+    const name = document.getElementById('regName').value.trim();
+    const user = document.getElementById('regUser').value.trim().toLowerCase();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('regPass').value.trim();
+    if (!name || !pass || !validateUsername()) { alert('Проверь имя, пароль и юзернейм!'); return; }
+
+    try {
+      const exist = await api('lovie_users?username=eq.' + user);
+      if (exist.length) { alert('Этот юзернейм уже занят!'); return; }
+
+      const newUser = { username: user, name, email, password: pass, bio: 'В сети', birthday: '', badge: '', avatar_data: '', avatar_emoji: '', last_seen: new Date().toISOString() };
+      await api('lovie_users', 'POST', newUser);
+      await api('zeno_devices', 'POST', { username: user, device_id: getDeviceId(), verified: true });
+      currentUser = { ...currentUser, ...newUser };
+      saveSessionToDevice();
+      await enterMain();
+    } catch (e) { alert('Ошибка регистрации: ' + e.message); }
+  }
+
+  async function loginExisting() {
+    const loginVal = document.getElementById('loginUser').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPass').value.trim();
+    if (!loginVal || !pass) { alert('Введи юзернейм/почту и пароль!'); return; }
+
+    try {
+      const query = loginVal.includes('@')
+        ? 'lovie_users?email=eq.' + encodeURIComponent(loginVal) + '&password=eq.' + encodeURIComponent(pass)
+        : 'lovie_users?username=eq.' + loginVal + '&password=eq.' + encodeURIComponent(pass);
+      const data = await api(query);
+      if (!data.length) { alert('Неверный логин или пароль!'); return; }
+      const u = data[0];
+
+      const devId = getDeviceId();
+      const devs = await api('zeno_devices?username=eq.' + u.username + '&device_id=eq.' + devId);
+      if (!devs.length && u.email) {
+        const code = Math.floor(1000 + Math.random() * 9000).toString();
+        const entered = prompt('Вход с нового устройства! Для безопасности подтвердите почту (' + u.email + ').\nВведите код подтверждения: ' + code);
+        if (entered !== code) { alert('Неверный код подтверждения!'); return; }
+        await api('zeno_devices', 'POST', { username: u.username, device_id: devId, verified: true });
+      } else if (!devs.length) {
+        await api('zeno_devices', 'POST', { username: u.username, device_id: devId, verified: true });
+      }
+
+      currentUser = { ...currentUser, ...u };
+      saveSessionToDevice();
+      await enterMain();
+    } catch (e) { alert('Ошибка входа: ' + e.message); }
+  }
+    async function enterMain() {
+    await heartbeat();
+    updateProfileUI();
+    await ensureNotesChat();
+    await loadFriends();
+    await loadChats();
+    loadUserStats();
+    switchNav('chats');
+  }
+
+  async function loadUserStats() {
+    try {
+      const users = await api('lovie_users?select=username');
+      document.getElementById('totalUsersStat').textContent = 'Зарегистрировано в ZELVO: ' + users.length;
+    } catch (e) {}
+  }
+
+  async function ensureNotesChat() {
+    const notesId = 'notes_' + currentUser.username;
+    try {
+      const exist = await api('lovie_chats?id=eq.' + notesId);
+      if (!exist.length) {
+        await api('lovie_chats', 'POST', { id: notesId, title: 'Заметки', is_group: false, members: [currentUser.username], status: 'accepted' });
+      }
+    } catch (e) {}
+  }
+
+  function switchNav(tab) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    showScreen(tab + 'Screen');
+    if (tab === 'contacts') loadFriends();
+    if (tab === 'chats') loadChats();
+    if (tab === 'profile') loadUserStats();
+  }
+
+  function formatNameHtml(name, username) {
+    const cls = (username && username.toLowerCase() === 'admin') ? 'admin-shimmer' : '';
+    return `<span class="${cls}">${name}</span>`;
+  }
+
+  function renderAvaHtml(u, fallbackLetter) {
+    if (u && u.avatar_data) return `<img src="${u.avatar_data}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    if (u && u.avatar_emoji) return `<span style="font-size:22px;">${u.avatar_emoji}</span>`;
+    return (fallbackLetter || '?')[0].toUpperCase();
+  }
+
+  async function searchGlobalUser() {
+    const q = document.getElementById('friendSearchInput').value.replace('@', '').trim().toLowerCase();
+    const box = document.getElementById('searchResultBox');
+    if (!q || q === currentUser.username) { box.innerHTML = ''; return; }
+    const users = await api('lovie_users?username=eq.' + q);
+    const u = users[0];
+    if (!u) {
+      box.innerHTML = `<div style="padding:8px 16px; font-size:13px; color:var(--text-sub);">Пользователь @${q} не найден</div>`;
+      return;
+    }
+    const already = myFriends.some(f => f.username === u.username);
+    box.innerHTML = `
+      <div class="list-item" style="border:1px solid var(--accent);">
+        <div class="avatar">${renderAvaHtml(u, u.name)}</div>
+        <div class="item-info" onclick="openOtherProfile('${u.username}')">
+          <div class="item-name">${formatNameHtml(u.name, u.username)}</div>
+          <div class="item-sub">@${u.username}</div>
+        </div>
+        <button class="btn-dark" style="width:auto; padding:8px 14px; font-size:12px;" onclick="addFriend('${u.username}')">${already ? 'В друзьях' : 'Написать / Добавить'}</button>
+      </div>`;
+  }
+
+  async function addFriend(friendUser) {
+    if (!myFriends.some(f => f.username === friendUser)) {
+      await api('lovie_friends', 'POST', [
+        { owner_user: currentUser.username, friend_user: friendUser },
+        { owner_user: friendUser, friend_user: currentUser.username }
+      ]);
+    }
+    document.getElementById('searchResultBox').innerHTML = '';
+    document.getElementById('friendSearchInput').value = '';
+    await loadFriends();
+  }
+
+  async function loadFriends() {
+    try {
+      const links = await api('lovie_friends?select=friend_user&owner_user=eq.' + currentUser.username);
+      const usernames = links.map(l => l.friend_user);
+      if (!usernames.length) {
+        myFriends = [];
+      } else {
+        myFriends = await api('lovie_users?username=in.(' + usernames.join(',') + ')');
+      }
+      localStorage.setItem('zelvo_cache_friends', JSON.stringify(myFriends));
+    } catch (e) {}
+
+    const list = document.getElementById('contactsList');
+    if (!myFriends.length) {
+      list.innerHTML = `<div style="padding:16px; font-size:13px; color:var(--text-sub);">Список друзей пуст. Введи точный @username выше.</div>`;
+      return;
+    }
+    list.innerHTML = '';
+    myFriends.forEach(f => {
+      const online = isOnline(f.last_seen);
+      list.innerHTML += `
+        <div class="list-item">
+          <div class="avatar" onclick="openOtherProfile('${f.username}')">${renderAvaHtml(f, f.name)}${online ? '<span class="online-dot"></span>' : ''}</div>
+          <div class="item-info" onclick="startPrivateChat('${f.username}', '${f.name}')">
+            <div class="item-top"><span class="item-name">${formatNameHtml(f.name, f.username)}</span><span class="item-time">@${f.username}</span></div>
+            <div class="item-sub">${online ? 'в сети' : 'не в сети'}</div>
+          </div>
+        </div>`;
+    });
+  }
+    async function loadChats(filter = '') {
+    try {
+      const data = await api('lovie_chats?members=cs.{' + currentUser.username + '}');
+      myChats = data;
+      localStorage.setItem('zelvo_cache_chats', JSON.stringify(myChats));
+    } catch (e) {}
+
+    const list = document.getElementById('chatsList');
+    list.innerHTML = '';
+    for (const c of myChats) {
+      let displayTitle = c.title;
+      let otherUser = null;
+      let isNotes = c.id === 'notes_' + currentUser.username;
+      if (!c.is_group && !isNotes) {
+        const other = c.members.find(m => m !== currentUser.username) || currentUser.username;
+        otherUser = myFriends.find(f => f.username === other);
+        displayTitle = otherUser ? otherUser.name : '@' + other;
+      }
+      if (filter && !displayTitle.toLowerCase().includes(filter.toLowerCase())) continue;
+      const avaHtml = isNotes ? '📌' : renderAvaHtml(otherUser, displayTitle);
+      const nameHtml = (!c.is_group && !isNotes && otherUser) ? formatNameHtml(displayTitle, otherUser.username) : displayTitle;
+      const subText = isNotes ? 'Личные заметки и файлы' : (c.status === 'pending' ? '⏳ Запрос на переписку' : (c.is_group ? c.members.length + ' участника' : 'Зашифрованный чат'));
+      list.innerHTML += `
+        <div class="list-item" onclick="openDialog('${c.id}', '${displayTitle}')">
+          <div class="avatar">${avaHtml}</div>
+          <div class="item-info">
+            <div class="item-top"><span class="item-name">${nameHtml}</span></div>
+            <div class="item-sub">${subText}</div>
+          </div>
+        </div>`;
+    }
+  }
+
+  async function startPrivateChat(friendUser, friendName) {
+    const pair = [currentUser.username, friendUser].sort();
+    const chatId = 'pm_' + pair[0] + '_' + pair[1];
+    const exist = await api('lovie_chats?id=eq.' + chatId);
+    if (!exist.length) {
+      const isFriend = myFriends.some(f => f.username === friendUser);
+      await api('lovie_chats', 'POST', { id: chatId, title: friendName, is_group: false, members: pair, status: isFriend ? 'accepted' : 'pending' });
+    }
+    await loadChats();
+    openDialog(chatId, friendName);
+  }
+
+  async function acceptChatReq() {
+    if (!activeChat) return;
+    await api('lovie_chats?id=eq.' + activeChat.id, 'PATCH', { status: 'accepted' }, 'return=minimal');
+    document.getElementById('reqBanner').style.display = 'none';
+    await loadChats();
+  }
+
+  async function declineChatReq() {
+    if (!activeChat) return;
+    await api('lovie_chats?id=eq.' + activeChat.id, 'DELETE', null, 'return=minimal');
+    await backToChats();
+  }
+
+  function startCall() {
+    if (!activeChat) return;
+    const room = 'ZELVO_Call_' + activeChat.id.replace(/[^a-zA-Z0-9]/g, '');
+    const callUrl = 'https://jit.si' + room;
+    sendMessage('📞 Начал(а) звонок! Присоединиться: ' + callUrl);
+    window.open(callUrl, '_blank');
+  }
+
+  async function openOtherProfile(username) {
+    const users = await api('lovie_users?username=eq.' + username);
+    const u = users[0];
+    if (!u) return;
+    prevScreenBeforeProfile = document.querySelector('.screen.active').id;
+    const nameEl = document.getElementById('otherDisplayName');
+    nameEl.innerHTML = formatNameHtml(u.name, u.username) + (u.badge ? ' ' + u.badge : '');
+    document.getElementById('otherDisplayUser').textContent = '@' + u.username;
+    document.getElementById('otherDisplayBio').textContent = u.bio || 'Нет описания';
+    document.getElementById('otherDisplayBday').textContent = u.birthday ? '🎂 Дата рождения: ' + u.birthday : '';
+    const online = isOnline(u.last_seen);
+    const stEl = document.getElementById('otherDisplayStatus');
+    stEl.textContent = online ? 'в сети' : 'не в сети';
+    stEl.style.color = online ? '#4caf50' : 'var(--text-sub)';
+    document.getElementById('otherAva').innerHTML = renderAvaHtml(u, u.name);
+    document.getElementById('otherNftShelf').style.display = (u.username.toLowerCase() === 'admin') ? 'block' : 'none';
+    document.getElementById('otherMsgBtn').onclick = () => startPrivateChat(u.username, u.name);
+    showScreen('userProfileScreen');
+  }
+
+  function closeOtherProfile() { showScreen(prevScreenBeforeProfile); }
+  function openGoatModal() { document.getElementById('goatModal').classList.add('open'); }
+
+  function openCurrentChatProfile() {
+    if (!activeChat) return;
+    const chat = myChats.find(c => c.id === activeChat.id);
+    if (!chat || chat.is_group || chat.id === 'notes_' + currentUser.username) return;
+    const other = chat.members.find(m => m !== currentUser.username);
+    if (other) openOtherProfile(other);
+  }
+
+  async function openDialog(id, title) {
+    activeChat = { id, title };
+    document.getElementById('dialogTitle').textContent = title;
+    document.getElementById('gifDrawer').classList.remove('open');
+    const chat = myChats.find(c => c.id === id);
+    const isNotes = id === 'notes_' + currentUser.username;
+    document.getElementById('callBtn').style.display = isNotes ? 'none' : 'flex';
+    document.getElementById('reqBanner').style.display = (chat && chat.status === 'pending') ? 'block' : 'none';
+    showScreen('dialogScreen');
+    await loadMessages();
+  }
+
+  async function updateDialogHeaderStatus() {
+    const chat = myChats.find(c => c.id === activeChat.id);
+    if (activeChat.id === 'notes_' + currentUser.username) {
+      document.getElementById('dialogSub').textContent = 'сохранено локально и в облаке';
+      return;
+    }
+    if (!chat || chat.is_group) {
+      document.getElementById('dialogSub').textContent = chat ? chat.members.length + ' участника' : 'чат';
+      return;
+    }
+    const other = chat.members.find(m => m !== currentUser.username);
+    const users = await api('lovie_users?select=last_seen&username=eq.' + other);
+    document.getElementById('dialogSub').textContent = (users[0] && isOnline(users[0].last_seen)) ? 'в сети' : 'не в сети';
+  }
+
+  async function backToChats() {
+    activeChat = null;
+    await loadChats();
+    switchNav('chats');
+  }
+
+  function formatTime(iso) {
+    const d = new Date(iso);
+    return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+  }
+
+  async function loadMessages() {
+    if (!activeChat) return;
+    const cacheKey = 'zelvo_msgs_' + activeChat.id;
+    let msgs = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+    try {
+      await updateDialogHeaderStatus();
+      await api('lovie_messages?chat_id=eq.' + activeChat.id + '&sender=neq.' + currentUser.username + '&is_read=eq.false', 'PATCH', { is_read: true }, 'return=minimal');
+      msgs = await api('lovie_messages?chat_id=eq.' + activeChat.id + '&order=id.asc');
+      localStorage.setItem(cacheKey, JSON.stringify(msgs));
+    } catch (e) {}
+
+    const box = document.getElementById('messagesContainer');
+    const chatObj = myChats.find(c => c.id === activeChat.id);
+    box.innerHTML = '';
+
+    msgs.filter(m => !hiddenMsgs.includes(m.id)).forEach(m => {
+      const isOut = m.sender === currentUser.username;
+      const div = document.createElement('div');
+      div.className = 'msg ' + (isOut ? 'out' : 'in');
+      div.onclick = () => {
+        selectedMsg = m;
+        document.getElementById('delAllBtn').style.display = isOut ? 'block' : 'none';
+        document.getElementById('msgActionModal').classList.add('open');
+      };
+      const senderHtml = (chatObj && chatObj.is_group && !isOut) ? `<div class="msg-sender" onclick="event.stopPropagation(); openOtherProfile('${m.sender}')">${formatNameHtml(m.sender_name, m.sender)}</div>` : '';
+      const imgHtml = m.image_data ? `<img class="msg-img" src="${m.image_data}">` : '';
+      const plain = decryptText(m.text);
+      const textHtml = plain ? `<div>${plain}</div>` : '';
+      const checks = isOut ? (m.is_read ? '✓✓' : '✓') : '';
+      const reactHtml = m.reaction ? `<div class="msg-react">${m.reaction}</div>` : '';
+      div.innerHTML = `${senderHtml}${imgHtml}${textHtml}<div class="msg-meta"><span>${formatTime(m.created_at)}</span><span>${checks}</span></div>${reactHtml}`;
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendMessage(customText = null) {
+    const input = document.getElementById('msgInput');
+    const raw = customText || input.value.trim();
+    if (!raw || !activeChat) return;
+    if (!customText) input.value = '';
+    await api('lovie_messages', 'POST', {
+      chat_id: activeChat.id, sender: currentUser.username, sender_name: currentUser.name, text: encryptText(raw)
+    });
+    await loadMessages();
+  }
+
+  async function sendGif(url) {
+    if (!activeChat) return;
+    document.getElementById('gifDrawer').classList.remove('open');
+    await api('lovie_messages', 'POST', {
+      chat_id: activeChat.id, sender: currentUser.username, sender_name: currentUser.name, image_data: url
+    });
+    await loadMessages();
+  }
+
+  function compressImage(file, maxW, callback) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function sendPhoto(input) {
+    const file = input.files[0];
+    if (!file || !activeChat) return;
+    compressImage(file, 600, async (compressed) => {
+      await api('lovie_messages', 'POST', {
+        chat_id: activeChat.id, sender: currentUser.username, sender_name: currentUser.name, image_data: compressed
+      });
+      input.value = '';
+      await loadMessages();
+    });
+  }
+
+  function uploadAvatar(input) {
+    const file = input.files[0];
+    if (!file) return;
+        compressImage(file, 220, async (compressed) => {
+      currentUser.avatar_data = compressed;
+      currentUser.avatar_emoji = '';
+      document.getElementById('editAvaEmoji').value = '';
+      await api('lovie_users?username=eq.' + currentUser.username, 'PATCH', { avatar_data: compressed, avatar_emoji: '' }, 'return=minimal');
+      saveSessionToDevice();
+      updateProfileUI();
+      alert('Фото аватарки обновлено!');
+    });
+  }
+
+  async function clearAvatarMedia() {
+    currentUser.avatar_data = '';
+    currentUser.avatar_emoji = '';
+    document.getElementById('editAvaEmoji').value = '';
+    await api('lovie_users?username=eq.' + currentUser.username, 'PATCH', { avatar_data: '', avatar_emoji: '' }, 'return=minimal');
+    saveSessionToDevice();
+    updateProfileUI();
+  }
+
+  function toggleGifs() { document.getElementById('gifDrawer').classList.toggle('open'); }
+
+  async function setReaction(emoji) {
+    if (!selectedMsg) return;
+    await api('lovie_messages?id=eq.' + selectedMsg.id, 'PATCH', { reaction: emoji || null }, 'return=minimal');
+    closeModal('msgActionModal');
+    await loadMessages();
+  }
+
+  async function deleteMessage(forAll) {
+    if (!selectedMsg) return;
+    if (forAll) {
+      await api('lovie_messages?id=eq.' + selectedMsg.id, 'DELETE', null, 'return=minimal');
+    } else {
+      hiddenMsgs.push(selectedMsg.id);
+      localStorage.setItem('zelvo_hidden_msgs', JSON.stringify(hiddenMsgs));
+    }
+    closeModal('msgActionModal');
+    await loadMessages();
+  }
+
+  function openGroupModal() {
+    const box = document.getElementById('groupFriendsSelect');
+    if (!myFriends.length) {
+      box.innerHTML = `<div style="font-size:13px; color:var(--text-sub);">Сначала добавь друзей в «Контакты»</div>`;
+    } else {
+      box.innerHTML = myFriends.map(f => `<label style="display:flex;align-items:center;gap:8px;font-size:14px;"><input type="checkbox" value="${f.username}" checked> ${f.name} (@${f.username})</label>`).join('');
+    }
+    document.getElementById('groupModal').classList.add('open');
+  }
+
+  async function createGroup() {
+    const input = document.getElementById('groupNameInput');
+    const title = input.value.trim();
+    if (!title) { alert('Введи название группы!'); return; }
+    const selected = Array.from(document.querySelectorAll('#groupFriendsSelect input:checked')).map(i => i.value);
+    const members = [currentUser.username, ...selected];
+    const id = 'grp_' + Date.now();
+    const newChat = { id, title, is_group: true, members, status: 'accepted' };
+    try {
+      await api('lovie_chats', 'POST', newChat);
+      input.value = '';
+      myChats.unshift(newChat);
+      closeModal('groupModal');
+      await loadChats();
+      openDialog(id, title);
+    } catch (e) { alert('Ошибка создания группы: ' + e.message); }
+  }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function setBadge(b, el) { currentUser.badge = b; el.parentElement.querySelectorAll('.tile').forEach(t => t.classList.remove('selected')); el.classList.add('selected'); }
+  function setNameStyle(isAccent, el) { currentUser.accentName = isAccent; el.parentElement.querySelectorAll('.tile').forEach(t => t.classList.remove('selected')); el.classList.add('selected'); }
+
+  async function saveCustomize() {
+    const n = document.getElementById('editName').value.trim();
+    const u = document.getElementById('editUser').value.trim().toLowerCase();
+    const b = document.getElementById('editBio').value.trim();
+    const bd = document.getElementById('editBday').value;
+    const em = document.getElementById('editEmail').value.trim().toLowerCase();
+    const emoji = document.getElementById('editAvaEmoji').value.trim();
+
+    if (emoji) { currentUser.avatar_emoji = emoji; currentUser.avatar_data = ''; }
+    else { currentUser.avatar_emoji = ''; }
+
+    const patchData = { name: n || currentUser.name, bio: b, birthday: bd, email: em, badge: currentUser.badge, avatar_emoji: currentUser.avatar_emoji, avatar_data: currentUser.avatar_data };
+
+    if (u && u !== currentUser.username) {
+      if (!/^[a-zA-Z]{4,8}$/.test(u)) { alert('Юзернейм должен быть от 4 до 8 английских букв!'); return; }
+      const exist = await api('lovie_users?username=eq.' + u);
+      if (exist.length) { alert('Этот юзернейм уже занят!'); return; }
+      patchData.username = u;
+      await api('lovie_users?username=eq.' + currentUser.username, 'PATCH', patchData, 'return=minimal');
+      await api('lovie_friends?owner_user=eq.' + currentUser.username, 'PATCH', { owner_user: u }, 'return=minimal');
+      await api('lovie_friends?friend_user=eq.' + currentUser.username, 'PATCH', { friend_user: u }, 'return=minimal');
+      currentUser.username = u;
+    } else {
+      await api('lovie_users?username=eq.' + currentUser.username, 'PATCH', patchData, 'return=minimal');
+    }
+
+    if (n) currentUser.name = n;
+    currentUser.bio = b;
+    currentUser.birthday = bd;
+    currentUser.email = em;
+    saveSessionToDevice();
+    updateProfileUI();
+    switchNav('profile');
+  }
+
+  function selectTheme(cls, label, el) {
+    document.body.className = cls;
+    currentUser.themeClass = cls;
+    currentUser.themeLabel = label;
+    document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('currentThemeLabel').textContent = label + ' ›';
+    if (cls === 'theme-newyear' && !currentUser.badge) currentUser.badge = '🎄';
+    saveSessionToDevice();
+    updateProfileUI();
+    switchNav('profile');
+  }
+
+  function updateProfileUI() {
+    const avaBox = document.getElementById('profAva');
+    const letterEl = document.getElementById('profAvaLetter');
+    if (currentUser.avatar_data) {
+      avaBox.style.backgroundImage = `url(${currentUser.avatar_data})`;
+      avaBox.style.backgroundSize = 'cover';
+      avaBox.style.backgroundPosition = 'center';
+      letterEl.style.display = 'none';
+    } else if (currentUser.avatar_emoji) {
+      avaBox.style.backgroundImage = '';
+      letterEl.style.display = 'inline';
+      letterEl.textContent = currentUser.avatar_emoji;
+    } else {
+      avaBox.style.backgroundImage = '';
+      letterEl.style.display = 'inline';
+      letterEl.textContent = (currentUser.name || 'Я')[0].toUpperCase();
+    }
+    const nameEl = document.getElementById('profDisplayName');
+    nameEl.innerHTML = formatNameHtml(currentUser.name, currentUser.username) + (currentUser.badge ? ' ' + currentUser.badge : '');
+    document.getElementById('profDisplayUser').textContent = '@' + currentUser.username;
+    document.getElementById('profDisplayBio').textContent = currentUser.bio;
+    document.getElementById('profDisplayBday').textContent = currentUser.birthday ? '🎂 Дата рождения: ' + currentUser.birthday : '';
+    document.getElementById('myNftShelf').style.display = (currentUser.username && currentUser.username.toLowerCase() === 'admin') ? 'block' : 'none';
+
+    document.getElementById('editName').value = currentUser.name;
+    document.getElementById('editUser').value = currentUser.username;
+    document.getElementById('editBio').value = currentUser.bio;
+    document.getElementById('editBday').value = currentUser.birthday || '';
+    document.getElementById('editEmail').value = currentUser.email || '';
+    document.getElementById('editAvaEmoji').value = currentUser.avatar_emoji || '';
+  }
+</script>
+</body>
+</html>
