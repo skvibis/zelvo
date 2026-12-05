@@ -427,7 +427,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = '1.0';
+  const APP_VERSION = '1.1';
   const SUPABASE_URL = 'https://vpytctuhvkzyedwpwgqy.supabase.co';
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZweXRjdHVodmt6eWVkd3B3Z3F5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTcxODUsImV4cCI6MjExMTk3MzE4NX0.Ci66n9lEsIjdnNfVus_qwIVSzwceVlSH-9vMtvwcbEI';
 
@@ -521,6 +521,31 @@
       }
     } catch (e) {}
   }
+  function setCookie(name, val) {
+    document.cookie = name + '=' + encodeURIComponent(val) + '; path=/; max-age=315360000; SameSite=Lax';
+  }
+  function getCookie(name) {
+    const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  function saveSessionToDevice() {
+    const lightSession = {
+      username: currentUser.username, name: currentUser.name, email: currentUser.email,
+      bio: currentUser.bio, birthday: currentUser.birthday, badge: currentUser.badge,
+      accentName: currentUser.accentName, avatar_emoji: currentUser.avatar_emoji,
+      themeClass: currentUser.themeClass, themeLabel: currentUser.themeLabel
+    };
+    localStorage.setItem('zelvo_device_session', JSON.stringify(lightSession));
+    setCookie('zelvo_auth_user', currentUser.username);
+  }
+
+  function logoutDevice() {
+    localStorage.removeItem('zelvo_device_session');
+    document.cookie = 'zelvo_auth_user=; path=/; max-age=0';
+    currentUser.username = '';
+    showScreen('welcomeScreen');
+  }
 
   window.onload = async function() {
     createSnowflakes();
@@ -528,14 +553,24 @@
     const drawer = document.getElementById('gifDrawer');
     GIF_LIST.forEach(url => {
       const img = document.createElement('img');
-      img.src = url;
-      img.className = 'gif-item';
-      img.onclick = () => sendGif(url);
+      img.src = url; img.className = 'gif-item'; img.onclick = () => sendGif(url);
       drawer.appendChild(img);
     });
+
+    let savedUser = null;
     const s = localStorage.getItem('zelvo_device_session');
     if (s) {
-      currentUser = JSON.parse(s);
+      currentUser = { ...currentUser, ...JSON.parse(s) };
+      savedUser = currentUser.username;
+    } else if (getCookie('zelvo_auth_user')) {
+      savedUser = getCookie('zelvo_auth_user');
+    }
+
+    if (savedUser) {
+      try {
+        const fresh = await api('lovie_users?username=eq.' + savedUser);
+        if (fresh[0]) { currentUser = { ...currentUser, ...fresh[0] }; saveSessionToDevice(); }
+      } catch (e) {}
       document.body.className = currentUser.themeClass || 'theme-dark';
       document.getElementById('currentThemeLabel').textContent = (currentUser.themeLabel || 'Dark Minimal') + ' ›';
       await enterMain();
@@ -557,9 +592,7 @@
     if (!lastSeen) return false;
     return (Date.now() - new Date(lastSeen).getTime()) < 45000;
   }
-
-  function saveSessionToDevice() { localStorage.setItem('zelvo_device_session', JSON.stringify(currentUser)); }
-  function logoutDevice() { localStorage.removeItem('zelvo_device_session'); currentUser.username = ''; showScreen('welcomeScreen'); }
+  
 
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -609,16 +642,7 @@
       if (!data.length) { alert('Неверный логин или пароль!'); return; }
       const u = data[0];
 
-      const devId = getDeviceId();
-      const devs = await api('zeno_devices?username=eq.' + u.username + '&device_id=eq.' + devId);
-      if (!devs.length && u.email) {
-        const code = Math.floor(1000 + Math.random() * 9000).toString();
-        const entered = prompt('Вход с нового устройства! Для безопасности подтвердите почту (' + u.email + ').\nВведите код подтверждения: ' + code);
-        if (entered !== code) { alert('Неверный код подтверждения!'); return; }
-        await api('zeno_devices', 'POST', { username: u.username, device_id: devId, verified: true });
-      } else if (!devs.length) {
-        await api('zeno_devices', 'POST', { username: u.username, device_id: devId, verified: true });
-      }
+     
 
       currentUser = { ...currentUser, ...u };
       saveSessionToDevice();
