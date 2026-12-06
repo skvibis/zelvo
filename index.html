@@ -102,6 +102,9 @@
     .msg-img { max-width: 100%; border-radius: 14px; margin-bottom: 4px; display: block; }
     .msg-meta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 10px; opacity: 0.75; margin-top: 3px; }
     .msg-react { position: absolute; bottom: -10px; right: 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1px 6px; font-size: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.12); }
+        .date-pill { align-self: center; background: rgba(0,0,0,0.28); color: var(--text-sub); font-size: 11px; padding: 3px 10px; border-radius: 12px; margin: 6px 0; }
+    @keyframes patrickFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.05); } }
+    .patrick-3d { animation: patrickFloat 2.2s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(244, 63, 94, 0.35)); }
 
     .req-banner { background: var(--bg-card); padding: 12px; border-bottom: 1px solid var(--border); text-align: center; font-size: 13px; }
     .chat-input { background: var(--bg-app); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--border); }
@@ -174,15 +177,16 @@
     </div>
   </div>
 
-  <div class="screen" id="loginScreen">
+    <div class="screen" id="loginScreen">
     <div class="auth-box">
       <button class="icon-btn" onclick="showScreen('welcomeScreen')">←</button>
       <h2>Вход в ZELVO</h2>
-      <div class="input-group"><label>Юзернейм или Почта (Email)</label><input type="text" id="loginUser" placeholder="alex или name@mail.ru"></div>
+      <div class="input-group"><label>Юзернейм</label><input type="text" id="loginUser" placeholder="Например: alex"></div>
       <div class="input-group"><label>Пароль</label><input type="password" id="loginPass" placeholder="Пароль"></div>
       <button class="btn-dark" onclick="loginExisting()">Войти</button>
     </div>
   </div>
+
     <div class="screen" id="chatsScreen">
     <div class="header"><h2>Чаты</h2><button class="icon-btn" title="Создать группу" onclick="openGroupModal()">+</button></div>
     <div class="search-wrap"><input type="text" placeholder="Поиск по чатам..." oninput="loadChats(this.value)"></div>
@@ -226,24 +230,9 @@
       <div style="font-size:12px; color:var(--text-sub); margin-top:4px;" id="profDisplayBday"></div>
     </div>
 
-    <div class="nft-shelf" id="myNftShelf" style="display:none;">
-      <div style="font-size:11px; color:var(--text-sub); margin-bottom:8px; font-weight:600;">КОЛЛЕКЦИОННЫЙ ПРЕДМЕТ</div>
-      <div class="nft-card" onclick="openGoatModal()">
-        <svg width="46" height="46" viewBox="0 0 64 64">
-          <path d="M22 18 L15 4 L26 15 Z" fill="#d2b48c"/><path d="M42 18 L49 4 L38 15 Z" fill="#d2b48c"/>
-          <ellipse cx="32" cy="25" rx="12" ry="11" fill="#e5d3b3"/>
-          <path d="M26 14 Q32 8 38 14" stroke="#fff" stroke-width="3" fill="none"/>
-          <rect x="21" y="21" width="9" height="6" rx="2" fill="#111"/><rect x="34" y="21" width="9" height="6" rx="2" fill="#111"/><line x1="30" y1="23" x2="34" y2="23" stroke="#silver" stroke-width="1.5"/>
-          <path d="M29 36 L32 42 L35 36 Z" fill="#f5ebe0"/>
-          <path d="M18 37 L46 37 L50 58 L14 58 Z" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
-          <line x1="32" y1="37" x2="32" y2="58" stroke="#a1a1aa" stroke-width="1.5"/>
-        </svg>
-        <div style="flex:1;">
-          <div style="font-weight:700; font-size:14px;">Biker Goat (Козёл-Байкер)</div>
-          <div style="font-size:12px; color:#c4b5fd;">Единственный экземпляр • Косуха</div>
-        </div>
-        <span class="nft-badge">#0001</span>
-      </div>
+      <div class="nft-shelf" id="myNftShelf" style="display:none;">
+      <div style="font-size:11px; color:var(--text-sub); margin-bottom:8px; font-weight:600;" id="myGiftsCount">КОЛЛЕКЦИОННЫЕ ПОДАРКИ</div>
+      <div id="myGiftsList" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
     </div>
 
     <div class="menu-card">
@@ -251,8 +240,8 @@
       <div class="menu-row" onclick="showScreen('aboutScreen')"><span>О ZELVO и безопасности</span><span>›</span></div>
       <div class="menu-row" style="color:#d9534f;" onclick="logoutDevice()"><span>Выйти из аккаунта</span><span>›</span></div>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-sub); padding:10px 0 18px;" id="totalUsersStat">Зарегистрировано в ZELVO: ...</div>
-  </div>
+    <div style="text-align:center; font-size:12px; color:var(--text-sub); padding:10px 0 4px;" id="totalUsersStat">Зарегистрировано в ZELVO: ...</div>
+    <div style="text-align:center; font-size:11px; color:var(--text-sub); opacity:0.65; padding-bottom:18px;">Версия ZELVO 1.2</div>
 
   <div class="screen" id="userProfileScreen">
     <div class="header"><div class="header-left"><button class="icon-btn" onclick="closeOtherProfile()">←</button><h2>Профиль</h2></div></div>
@@ -264,19 +253,9 @@
       <div style="font-size:13px; color:var(--text-sub);" id="otherDisplayBio"></div>
       <div style="font-size:12px; color:var(--text-sub); margin-top:4px;" id="otherDisplayBday"></div>
     </div>
-    <div class="nft-shelf" id="otherNftShelf" style="display:none;">
-      <div style="font-size:11px; color:var(--text-sub); margin-bottom:8px; font-weight:600;">КОЛЛЕКЦИОННЫЙ ПРЕДМЕТ</div>
-      <div class="nft-card" onclick="openGoatModal()">
-        <svg width="42" height="42" viewBox="0 0 64 64">
-          <path d="M22 18 L15 4 L26 15 Z" fill="#d2b48c"/><path d="M42 18 L49 4 L38 15 Z" fill="#d2b48c"/>
-          <ellipse cx="32" cy="25" rx="12" ry="11" fill="#e5d3b3"/>
-          <rect x="21" y="21" width="9" height="6" rx="2" fill="#111"/><rect x="34" y="21" width="9" height="6" rx="2" fill="#111"/>
-          <path d="M18 37 L46 37 L50 58 L14 58 Z" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
-          <line x1="32" y1="37" x2="32" y2="58" stroke="#a1a1aa" stroke-width="1.5"/>
-        </svg>
-        <div style="flex:1;"><div style="font-weight:700; font-size:14px;">Biker Goat</div><div style="font-size:11px; color:#c4b5fd;">Уникальный NFT-подарок</div></div>
-        <span class="nft-badge">#0001</span>
-      </div>
+ <div class="nft-shelf" id="otherNftShelf" style="display:none;">
+      <div style="font-size:11px; color:var(--text-sub); margin-bottom:8px; font-weight:600;" id="otherGiftsCount">КОЛЛЕКЦИОННЫЕ ПОДАРКИ</div>
+      <div id="otherGiftsList" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
     </div>
     <div style="padding:0 18px;"><button class="btn-dark" id="otherMsgBtn">Написать сообщение</button></div>
   </div>
@@ -339,7 +318,7 @@
     <div class="header"><div class="header-left"><button class="icon-btn" onclick="switchNav('profile')">←</button><h2>О ZELVO и защите</h2></div></div>
     <div class="auth-box">
       <div class="list-item" style="margin:0;"><div class="item-info"><div class="item-name">Шифрование переписки E2E-XOR</div><div class="item-sub">Все сообщения кодируются перед отправкой в облако</div></div></div>
-      <div class="list-item" style="margin:0;"><div class="item-info"><div class="item-name">Защита входа по Email и устройству</div><div class="item-sub">Вход с новых устройств подтверждается по привязанной почте</div></div></div>
+            <div class="list-item" style="margin:0;"><div class="item-info"><div class="item-name">Защита аккаунтов SHA-256</div><div class="item-sub">Пароли хэшируются криптографически, доступ к чатам только у участников</div></div></div>
       <div class="list-item" style="margin:0;"><div class="item-info"><div class="item-name">Локальный кэш и автообновление</div><div class="item-sub">Чаты сохраняются в памяти телефона, версии обновляются сами</div></div></div>
     </div>
   </div>
@@ -353,7 +332,7 @@
           <div style="font-size:11px; color:var(--text-sub);" id="dialogSub">загрузка...</div>
         </div>
       </div>
-      <button class="icon-btn" id="callBtn" title="Позвонить" onclick="startCall()">📞</button>
+     
     </div>
     <div class="req-banner" id="reqBanner" style="display:none;">
       <div style="margin-bottom:8px;">Запрос на переписку от незнакомого пользователя</div>
@@ -401,27 +380,16 @@
     </div>
   </div>
 
-  <div class="modal-bg" id="goatModal">
+   <div class="modal-bg" id="goatModal">
     <div class="modal" style="background:linear-gradient(145deg, #1b2234, #2a183b); color:#fff; text-align:center; border:1px solid #a855f7;">
-      <div style="font-size:11px; color:#d8b4fe; letter-spacing:1.5px; font-weight:700;">ZELVO COLLECTIBLE • #0001</div>
-      <div style="margin:8px auto;">
-        <svg width="110" height="110" viewBox="0 0 64 64">
-          <path d="M22 18 L15 4 L26 15 Z" fill="#d2b48c"/><path d="M42 18 L49 4 L38 15 Z" fill="#d2b48c"/>
-          <ellipse cx="32" cy="25" rx="12" ry="11" fill="#e5d3b3"/>
-          <path d="M26 14 Q32 8 38 14" stroke="#fff" stroke-width="3" fill="none"/>
-          <rect x="21" y="21" width="9" height="6" rx="2" fill="#111"/><rect x="34" y="21" width="9" height="6" rx="2" fill="#111"/><line x1="30" y1="23" x2="34" y2="23" stroke="silver" stroke-width="1.5"/>
-          <path d="M29 36 L32 42 L35 36 Z" fill="#f5ebe0"/>
-          <path d="M18 37 L46 37 L50 58 L14 58 Z" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
-          <line x1="32" y1="37" x2="32" y2="58" stroke="#a1a1aa" stroke-width="1.5"/>
-        </svg>
+      <div style="font-size:11px; color:#d8b4fe; letter-spacing:1.5px; font-weight:700;" id="giftModalHeader">ZELVO COLLECTIBLE</div>
+      <div style="margin:8px auto;" id="giftModalArt"></div>
+      <h3 id="giftModalTitle">Подарок</h3>
+      <div style="font-size:12px; color:#cbd5e1; line-height:1.5;" id="giftModalDesc"></div>
+      <div id="giftTransferBox" style="display:none; flex-direction:column; gap:8px; margin-top:8px; border-top:1px solid rgba(255,255,255,0.15); padding-top:10px;">
+        <input type="text" id="transferToUser" placeholder="Введи @username получателя..." style="background:rgba(0,0,0,0.35); border:1px solid #a855f7; padding:10px 12px; border-radius:12px; color:#fff; font-size:13px; outline:none;">
+        <button class="btn-dark" style="background:#3b82f6;" onclick="transferActiveGift()">🎁 Передать подарок</button>
       </div>
-      <h3>Biker Goat (Козёл-Байкер)</h3>
-      <div style="font-size:12px; color:#cbd5e1; line-height:1.5;">
-        Владелец: <b>@admin</b><br>
-        Куртка: <b>Чёрная косуха (0,1%)</b><br>
-        Очки: <b>Авиаторы (0,1%)</b><br>
-        Выпуск: <b>1 из 1 (Эксклюзив)</b>
-          </div>
       <button class="btn-dark" style="background:#9333ea; margin-top:6px;" onclick="closeModal('goatModal')">Закрыть</button>
     </div>
   </div>
@@ -509,18 +477,12 @@
     }
   }
 
-  async function checkAutoUpdate() {
-    try {
-      const cfg = await api('zeno_config?id=eq.1');
-      if (cfg[0] && cfg[0].version !== APP_VERSION) {
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        window.location.reload(true);
-      }
-    } catch (e) {}
+  async function checkAutoUpdate() {}
+  async function hashPass(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('zelvo_salt_' + str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
+  
   function setCookie(name, val) {
     document.cookie = name + '=' + encodeURIComponent(val) + '; path=/; max-age=315360000; SameSite=Lax';
   }
@@ -612,17 +574,16 @@
   async function finishRegister() {
     const name = document.getElementById('regName').value.trim();
     const user = document.getElementById('regUser').value.trim().toLowerCase();
-    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const emailEl = document.getElementById('regEmail');
+    const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
     const pass = document.getElementById('regPass').value.trim();
-    if (!name || !pass || !validateUsername()) { alert('Проверь имя, пароль и юзернейм!'); return; }
-
+    if (!name || !pass || !validateUsername()) { alert('Проверь имя, юзернейм и пароль!'); return; }
     try {
       const exist = await api('lovie_users?username=eq.' + user);
       if (exist.length) { alert('Этот юзернейм уже занят!'); return; }
-
-      const newUser = { username: user, name, email, password: pass, bio: 'В сети', birthday: '', badge: '', avatar_data: '', avatar_emoji: '', last_seen: new Date().toISOString() };
+      const hashed = await hashPass(pass);
+      const newUser = { username: user, name, email, password: hashed, bio: 'В ZELVO', badge: '', accent: 'Синий', avatar_emoji: '', theme_class: 'theme-dark', theme_label: 'Dark Minimal', last_seen: new Date().toISOString() };
       await api('lovie_users', 'POST', newUser);
-      await api('zeno_devices', 'POST', { username: user, device_id: getDeviceId(), verified: true });
       currentUser = { ...currentUser, ...newUser };
       saveSessionToDevice();
       await enterMain();
@@ -632,23 +593,23 @@
   async function loginExisting() {
     const loginVal = document.getElementById('loginUser').value.trim().toLowerCase();
     const pass = document.getElementById('loginPass').value.trim();
-    if (!loginVal || !pass) { alert('Введи юзернейм/почту и пароль!'); return; }
-
+    if (!loginVal || !pass) { alert('Введи юзернейм и пароль!'); return; }
     try {
-      const query = loginVal.includes('@')
-        ? 'lovie_users?email=eq.' + encodeURIComponent(loginVal) + '&password=eq.' + encodeURIComponent(pass)
-        : 'lovie_users?username=eq.' + loginVal + '&password=eq.' + encodeURIComponent(pass);
-      const data = await api(query);
-      if (!data.length) { alert('Неверный логин или пароль!'); return; }
+      const data = await api('lovie_users?username=eq.' + loginVal);
       const u = data[0];
-
-     
-
-      currentUser = { ...currentUser, ...u };
+      const hashed = await hashPass(pass);
+      if (!u || (u.password !== hashed && u.password !== pass)) { alert('Неверный юзернейм или пароль!'); return; }
+      if (u.password === pass) {
+        try { await api('lovie_users?username=eq.' + u.username, 'PATCH', { password: hashed }, 'return=minimal'); } catch (e) {}
+      }
+      currentUser = { ...currentUser, ...u, password: hashed };
       saveSessionToDevice();
+      document.body.className = currentUser.theme_class || 'theme-dark';
+      document.getElementById('currentThemeLabel').textContent = (currentUser.theme_label || 'Dark Minimal') + ' ›';
       await enterMain();
     } catch (e) { alert('Ошибка входа: ' + e.message); }
   }
+  
     async function enterMain() {
     await heartbeat();
     updateProfileUI();
@@ -686,7 +647,8 @@
   }
 
   function formatNameHtml(name, username) {
-    const cls = (username && username.toLowerCase() === 'admin') ? 'admin-shimmer' : '';
+    const u = (username || '').toLowerCase();
+    const cls = (u === 'admin' || u === 'andwhatt') ? 'admin-rainbow' : '';
     return `<span class="${cls}">${name}</span>`;
   }
 
@@ -818,13 +780,6 @@
     await backToChats();
   }
 
-  function startCall() {
-    if (!activeChat) return;
-    const room = 'ZELVO_Call_' + activeChat.id.replace(/[^a-zA-Z0-9]/g, '');
-    const callUrl = 'https://jit.si' + room;
-    sendMessage('📞 Начал(а) звонок! Присоединиться: ' + callUrl);
-    window.open(callUrl, '_blank');
-  }
 
   async function openOtherProfile(username) {
     const users = await api('lovie_users?username=eq.' + username);
@@ -841,13 +796,73 @@
     stEl.textContent = online ? 'в сети' : 'не в сети';
     stEl.style.color = online ? '#4caf50' : 'var(--text-sub)';
     document.getElementById('otherAva').innerHTML = renderAvaHtml(u, u.name);
-    document.getElementById('otherNftShelf').style.display = (u.username.toLowerCase() === 'admin') ? 'block' : 'none';
+      await renderUserGifts(u.username, 'otherNftShelf', 'otherGiftsList', 'otherGiftsCount');
+
     document.getElementById('otherMsgBtn').onclick = () => startPrivateChat(u.username, u.name);
     showScreen('userProfileScreen');
   }
 
   function closeOtherProfile() { showScreen(prevScreenBeforeProfile); }
-  function openGoatModal() { document.getElementById('goatModal').classList.add('open'); }
+ 
+
+
+
+  let activeGiftObj = null;
+  const GOAT_SVG = `<svg width="46" height="46" viewBox="0 0 64 64"><path d="M22 18 L15 4 L26 15 Z" fill="#d2b48c"/><path d="M42 18 L49 4 L38 15 Z" fill="#d2b48c"/><ellipse cx="32" cy="25" rx="12" ry="11" fill="#e5d3b3"/><path d="M26 14 Q32 8 38 14" stroke="#fff" stroke-width="3" fill="none"/><rect x="21" y="21" width="9" height="6" rx="2" fill="#111"/><rect x="34" y="21" width="9" height="6" rx="2" fill="#111"/><line x1="30" y1="23" x2="34" y2="23" stroke="silver" stroke-width="1.5"/><path d="M29 36 L32 42 L35 36 Z" fill="#f5ebe0"/><path d="M18 37 L46 37 L50 58 L14 58 Z" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/><line x1="32" y1="37" x2="32" y2="58" stroke="#a1a1aa" stroke-width="1.5"/></svg>`;
+  const PATRICK_3D_SVG = `<svg class="patrick-3d" width="48" height="48" viewBox="0 0 80 80"><defs><radialGradient id="pBg" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#86efac"/><stop offset="100%" stop-color="#22c55e"/></radialGradient><radialGradient id="pBody" cx="38%" cy="28%" r="68%"><stop offset="0%" stop-color="#fecdd3"/><stop offset="55%" stop-color="#fb7185"/><stop offset="100%" stop-color="#be123c"/></radialGradient><linearGradient id="pShorts" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bef264"/><stop offset="100%" stop-color="#4d7c0f"/></linearGradient></defs><rect width="80" height="80" rx="18" fill="url(#pBg)"/><circle cx="18" cy="18" r="2.5" fill="#fff" opacity="0.8"/><circle cx="63" cy="22" r="2" fill="#fff" opacity="0.8"/><path d="M40 7 C43 7 49 26 53 31 C58 34 72 36 72 40 C72 44 58 49 55 54 C56 61 60 72 56 74 C52 76 44 65 40 65 C36 65 28 76 24 74 C20 72 24 61 25 54 C22 49 8 44 8 40 C8 36 22 34 27 31 C31 26 37 7 40 7 Z" fill="url(#pBody)" stroke="#881337" stroke-width="2"/><path d="M31 23 Q34 20 37 23" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M43 23 Q46 20 49 23" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="29" rx="5.5" ry="6.5" fill="#fff" stroke="#111" stroke-width="1.6"/><ellipse cx="46" cy="29" rx="5.5" ry="6.5" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="35.5" cy="29.5" r="2" fill="#111"/><circle cx="44.5" cy="29.5" r="2" fill="#111"/><circle cx="36.2" cy="28.5" r="0.8" fill="#fff"/><circle cx="45.2" cy="28.5" r="0.8" fill="#fff"/><path d="M27 38 Q40 53 53 38 Q46 41 40 41 Q34 41 27 38 Z" fill="#9f1239" stroke="#111" stroke-width="1.6"/><path d="M33 44 Q40 49 47 44 Q43 49 37 49 Z" fill="#fda4af"/><rect x="33" y="39" width="4.5" height="4" rx="1" fill="#fff"/><rect x="42.5" y="39" width="4.5" height="4" rx="1" fill="#fff"/><path d="M23 55 L57 55 L59 69 Q40 73 21 69 Z" fill="url(#pShorts)" stroke="#111" stroke-width="1.6"/><circle cx="32" cy="62" r="4" fill="#9333ea"/><circle cx="48" cy="61" r="4.5" fill="#9333ea"/><circle cx="40" cy="66" r="3" fill="#9333ea"/></svg>`;
+
+  function getGiftArt(type, big = false) {
+    const html = type === 'goat' ? GOAT_SVG : PATRICK_3D_SVG;
+    return big ? html.replace(/width="\d+" height="\d+"/, 'width="124" height="124"') : html;
+  }
+
+  async function renderUserGifts(username, shelfId, listId, countId) {
+    try {
+      const gifts = await api('zelvo_gifts?owner=eq.' + username.toLowerCase() + '&order=id.asc');
+      const shelf = document.getElementById(shelfId);
+      const list = document.getElementById(listId);
+      const countEl = document.getElementById(countId);
+      if (!gifts.length) { shelf.style.display = 'none'; return; }
+      shelf.style.display = 'block';
+      countEl.textContent = 'КОЛЛЕКЦИОННЫЕ ПОДАРКИ (' + gifts.length + ')';
+      list.innerHTML = '';
+      gifts.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'nft-card';
+        card.onclick = () => openGiftModal(g);
+        const subText = g.gifted_by ? `Подарок от: @${g.gifted_by}` : (g.gift_type === 'goat' ? 'Эксклюзив 1 из 1' : '3D Animated • 50 шт.');
+        card.innerHTML = `${getGiftArt(g.gift_type, false)}<div style="flex:1;"><div style="font-weight:700; font-size:14px;">${g.title}</div><div style="font-size:12px; color:#c4b5fd;">${subText}</div></div><span class="nft-badge">${g.num}</span>`;
+        list.appendChild(card);
+      });
+    } catch (e) {}
+  }
+
+  function openGiftModal(g) {
+    activeGiftObj = g;
+    document.getElementById('giftModalHeader').textContent = 'ZELVO COLLECTIBLE • ' + g.num;
+    document.getElementById('giftModalArt').innerHTML = getGiftArt(g.gift_type, true);
+    document.getElementById('giftModalTitle').textContent = g.title;
+    const fromHtml = g.gifted_by ? `<br><span style="color:#f472b6; font-weight:700;">Подарок от: @${g.gifted_by}</span>` : '';
+    document.getElementById('giftModalDesc').innerHTML = `Владелец: <b>@${g.owner}</b><br>Редкость: <b>${g.gift_type === 'goat' ? '1 из 1 (Непередаваемый)' : '1 из 50 (3D Animated)'}</b>${fromHtml}`;
+    const canSend = g.gift_type === 'patrick' && g.owner.toLowerCase() === currentUser.username.toLowerCase();
+    document.getElementById('giftTransferBox').style.display = canSend ? 'flex' : 'none';
+    document.getElementById('transferToUser').value = '';
+    document.getElementById('goatModal').classList.add('open');
+  }
+
+  async function transferActiveGift() {
+    if (!activeGiftObj || activeGiftObj.gift_type !== 'patrick') return;
+    const target = document.getElementById('transferToUser').value.replace('@', '').trim().toLowerCase();
+    if (!target || target === currentUser.username.toLowerCase()) { alert('Введи корректный @username получателя!'); return; }
+    try {
+      const users = await api('lovie_users?username=eq.' + target);
+      if (!users.length) { alert('Пользователь @' + target + ' не найден!'); return; }
+      await api('zelvo_gifts?id=eq.' + activeGiftObj.id, 'PATCH', { owner: target, gifted_by: currentUser.username.toLowerCase() }, 'return=minimal');
+      closeModal('goatModal');
+      alert('3D-подарок ' + activeGiftObj.title + ' (' + activeGiftObj.num + ') отправлен @' + target + '!');
+      await renderUserGifts(currentUser.username, 'myNftShelf', 'myGiftsList', 'myGiftsCount');
+    } catch (e) { alert('Ошибка передачи: ' + e.message); }
+  }
 
   function openCurrentChatProfile() {
     if (!activeChat) return;
@@ -863,7 +878,7 @@
     document.getElementById('gifDrawer').classList.remove('open');
     const chat = myChats.find(c => c.id === id);
     const isNotes = id === 'notes_' + currentUser.username;
-    document.getElementById('callBtn').style.display = isNotes ? 'none' : 'flex';
+  
     document.getElementById('reqBanner').style.display = (chat && chat.status === 'pending') ? 'block' : 'none';
     showScreen('dialogScreen');
     await loadMessages();
@@ -895,8 +910,20 @@
     return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
   }
 
+  function formatChatDate(isoStr) {
+    const d = isoStr ? new Date(isoStr) : new Date();
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const msgDay = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    if (msgDay === today) return 'Сегодня';
+    if (today - msgDay === 86400000) return 'Вчера';
+    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  }
+
   async function loadMessages() {
     if (!activeChat) return;
+    const chatObj = myChats.find(c => c.id === activeChat.id);
+    if (chatObj && chatObj.members && !chatObj.members.includes(currentUser.username)) return;
     const cacheKey = 'zelvo_msgs_' + activeChat.id;
     let msgs = JSON.parse(localStorage.getItem(cacheKey) || '[]');
     try {
@@ -907,10 +934,18 @@
     } catch (e) {}
 
     const box = document.getElementById('messagesContainer');
-    const chatObj = myChats.find(c => c.id === activeChat.id);
     box.innerHTML = '';
+    let lastDateLabel = '';
 
     msgs.filter(m => !hiddenMsgs.includes(m.id)).forEach(m => {
+      const dateLabel = formatChatDate(m.created_at);
+      if (dateLabel !== lastDateLabel) {
+        const pill = document.createElement('div');
+        pill.className = 'date-pill';
+        pill.textContent = dateLabel;
+        box.appendChild(pill);
+        lastDateLabel = dateLabel;
+      }
       const isOut = m.sender === currentUser.username;
       const div = document.createElement('div');
       div.className = 'msg ' + (isOut ? 'out' : 'in');
@@ -919,18 +954,17 @@
         document.getElementById('delAllBtn').style.display = isOut ? 'block' : 'none';
         document.getElementById('msgActionModal').classList.add('open');
       };
-      const senderHtml = (chatObj && chatObj.is_group && !isOut) ? `<div class="msg-sender" onclick="event.stopPropagation(); openOtherProfile('${m.sender}')">${formatNameHtml(m.sender_name, m.sender)}</div>` : '';
-      const imgHtml = m.image_data ? `<img class="msg-img" src="${m.image_data}">` : '';
+      const senderHtml = (chatObj && chatObj.is_group && !isOut) ? `<div class="msg-sender">${formatNameHtml(m.sender, m.sender)}</div>` : '';
+      const imgHtml = m.image_data ? `<img class="msg-img" src="${m.image_data}" onclick="event.stopPropagation(); window.open('${m.image_data}')">` : '';
       const plain = decryptText(m.text);
       const textHtml = plain ? `<div>${plain}</div>` : '';
       const checks = isOut ? (m.is_read ? '✓✓' : '✓') : '';
       const reactHtml = m.reaction ? `<div class="msg-react">${m.reaction}</div>` : '';
-      div.innerHTML = `${senderHtml}${imgHtml}${textHtml}<div class="msg-meta"><span>${formatTime(m.created_at)}</span><span>${checks}</span></div>${reactHtml}`;
+      div.innerHTML = `${senderHtml}${imgHtml}${textHtml}<div class="msg-meta"><span>${m.time || ''}</span><span>${checks}</span></div>${reactHtml}`;
       box.appendChild(div);
     });
     box.scrollTop = box.scrollHeight;
   }
-
   async function sendMessage(customText = null) {
     const input = document.getElementById('msgInput');
     const raw = customText || input.value.trim();
@@ -1125,7 +1159,7 @@
     document.getElementById('profDisplayUser').textContent = '@' + currentUser.username;
     document.getElementById('profDisplayBio').textContent = currentUser.bio;
     document.getElementById('profDisplayBday').textContent = currentUser.birthday ? '🎂 Дата рождения: ' + currentUser.birthday : '';
-    document.getElementById('myNftShelf').style.display = (currentUser.username && currentUser.username.toLowerCase() === 'admin') ? 'block' : 'none';
+      renderUserGifts(currentUser.username, 'myNftShelf', 'myGiftsList', 'myGiftsCount');
 
     document.getElementById('editName').value = currentUser.name;
     document.getElementById('editUser').value = currentUser.username;
