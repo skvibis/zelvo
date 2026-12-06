@@ -242,7 +242,8 @@
     </div>
     <div style="text-align:center; font-size:12px; color:var(--text-sub); padding:10px 0 4px;" id="totalUsersStat">Зарегистрировано в ZELVO: ...</div>
     <div style="text-align:center; font-size:11px; color:var(--text-sub); opacity:0.65; padding-bottom:18px;">Версия ZELVO 1.2</div>
-
+    <div class="bottom-nav"><button class="nav-btn" onclick="switchTab('chatsScreen')"><span class="nav-icon">💬</span>Чаты</button><button class="nav-btn" onclick="switchTab('contactsScreen')"><span class="nav-icon">👥</span>Контакты</button><button class="nav-btn active" onclick="switchTab('profileScreen')"><span class="nav-icon">👤</span>Профиль</button></div>
+  </div>
   <div class="screen" id="userProfileScreen">
     <div class="header"><div class="header-left"><button class="icon-btn" onclick="closeOtherProfile()">←</button><h2>Профиль</h2></div></div>
     <div class="profile-banner"><div class="prof-ava" id="otherAva" style="overflow:hidden;"><span id="otherAvaLetter">?</span></div></div>
